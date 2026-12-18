@@ -1,0 +1,69 @@
+{
+  "base_url": "http://localhost:5000/",
+  "viewport": { "width": 1500, "height": 1000 },
+  "ready_selector": "table tbody tr",
+  "settle_ms": 400,
+  "action_wait_ms": 800,
+  "action_timeout_ms": 10000,
+  "record": { "fps": 5, "max_frames": 9, "columns": 3, "thumb_width": 640, "diff_threshold": 0.25 },
+  "shots": [
+    {
+      "name": "01_default",
+      "actions": []
+    },
+    {
+      "name": "02_sorted_and_scrolled",
+      "expand_scroll_containers": true,
+      "actions": [
+        { "click_text": "Status", "selector": "th" },
+        { "scroll_to": "tr:nth-child(30)" }
+      ]
+    },
+    {
+      "name": "03_popup_open",
+      "actions": [
+        { "click_text": "Review", "selector": "button", "nth": 0 },
+        { "wait_for": "[role=dialog]" },
+        { "screenshot": "popup_viewport", "full_page": false },
+        { "collect": "popup", "screenshot": false },
+        { "probe": "primary_button", "selector": "[role=dialog] button.primary", "props": ["backgroundColor", "color"] }
+      ]
+    },
+    {
+      "name": "04_context_menu",
+      "actions": [
+        { "right_click": "tbody tr", "nth": 0 },
+        { "wait_for": ".context-menu" }
+      ]
+    },
+    {
+      "name": "05_hover_and_probe",
+      "actions": [
+        { "hover": "button.primary" },
+        { "probe": "primary_hover", "selector": "button.primary", "props": ["backgroundColor", "color", "opacity"] }
+      ]
+    },
+    {
+      "name": "06_search_typed",
+      "record": false,
+      "actions": [
+        { "fill": "input[type=search]", "value": "contract" },
+        { "press": "Enter" }
+      ]
+    },
+    {
+      "name": "07_popup_then_closed",
+      "actions": [
+        { "click_text": "Review", "selector": "button", "nth": 0 },
+        { "dismiss": true },
+        { "probe": "popup_gone", "selector": "[role=dialog]", "props": ["display"] }
+      ]
+    },
+    {
+      "name": "08_other_route",
+      "url": "http://localhost:5000/other",
+      "ready_selector": "main h1",
+      "actions": []
+    }
+  ]
+}

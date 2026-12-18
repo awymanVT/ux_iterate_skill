@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UX report</title>
+<style>
+  :root { --accent: #0F6CBD; --ink: #1f2328; --muted: #59636e; --line: #d8dee4; --bg: #f6f8fa; --card: #fff; --good: #1a7f37; --bug: #c0392b; --hl: #d4160c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
+  a { color: var(--accent); }
+  header.top { background: var(--accent); color: #fff; padding: 26px 24px 22px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+  header.top .wrap { padding: 0; }
+  h1 { margin: 0 0 6px; font-size: 28px; } header.top p { margin: 0; max-width: 820px; opacity: .95; }
+  header.top .meta { margin-top: 8px; font-size: 14px; opacity: .85; }
+  nav.sticky { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); }
+  nav.sticky .wrap { display: flex; gap: 4px; overflow-x: auto; }
+  nav.sticky a { padding: 12px 14px; text-decoration: none; color: var(--ink); font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
+  nav.sticky a:hover, nav.sticky a.on { border-bottom-color: var(--accent); }
+  section { padding: 34px 0 6px; }
+  h2 { font-size: 23px; margin: 0 0 4px; } .lead { color: var(--muted); margin: 0 0 18px; max-width: 840px; }
+  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 18px 0 4px; }
+  .num { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .num big { display: block; font-size: 22px; font-weight: 700; } .num span { color: var(--muted); font-size: 14px; }
+  .list { display: grid; gap: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 1000px) { .card { grid-template-columns: minmax(0, 1fr); } }
+  .card h3 { margin: 0 0 2px; font-size: 19px; } .card .sub { margin: 0 0 8px; color: var(--muted); font-size: 15px; }
+  .card h4 { margin: 0 0 4px; }
+  .modes { display: flex; gap: 6px; margin: 0 0 8px; }
+  .modes button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+  .modes button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .cmp { position: relative; user-select: none; line-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #ddd; }
+  .cmp img { width: 100%; height: auto; display: block; cursor: ew-resize; }
+  .cmp .over { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
+  .cmp .bar { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent); left: 50%; margin-left: -1px; pointer-events: none; box-shadow: 0 0 0 1px #0004; }
+  .cmp .knob { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font: 700 14px/1 sans-serif; pointer-events: none; box-shadow: 0 1px 4px #0006; }
+  .cmp .tag { position: absolute; top: 8px; padding: 3px 9px; border-radius: 4px; background: #000b; color: #fff; font: 600 12px/1.4 sans-serif; pointer-events: none; }
+  .cmp .tag.l { left: 8px; } .cmp .tag.r { right: 8px; }
+  .cmp input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .hl { position: absolute; border: 3px solid var(--hl); border-radius: 4px; box-shadow: 0 0 0 9999px rgba(0,0,0,.38); pointer-events: none; display: none; transition: all .25s; }
+  .hl.on { display: block; }
+  .single { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; line-height: 0; position: relative; }
+  .single img { width: 100%; height: auto; cursor: zoom-in; }
+  .hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+  .changes { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .changes details { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 0 6px 6px 0; background: #f4f8fd; }
+  .changes.bug details { border-left-color: var(--bug); background: #fff7f6; }
+  .changes summary { cursor: pointer; padding: 9px 12px 9px 34px; font-weight: 600; list-style: none; position: relative; }
+  .changes summary::-webkit-details-marker { display: none; }
+  .changes summary::before { content: "\25B8"; position: absolute; left: 12px; top: 8px; color: var(--muted); transition: transform .15s; }
+  .changes details[open] summary::before { transform: rotate(90deg); }
+  .changes summary:hover { background: #e9f1fb; }
+  .changes.bug summary:hover { background: #ffe9e6; }
+  .changes details > div { padding: 0 14px 12px 34px; color: var(--muted); font-size: 15px; }
+  .changes .what { color: var(--ink); margin-bottom: 4px; } .changes .why b { color: var(--good); }
+  .idchip { font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-left: 6px; background: #fff; }
+  .noimg { font-size: 13px; color: var(--muted); font-style: italic; }
+  .cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; } th { background: #eef1f4; }
+  ul.plain { margin: 8px 0 0; padding-left: 20px; } ul.plain li { margin: 6px 0; }
+  .banner { background: #fff8e5; border: 1px solid #ecd58a; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px; font-size: 14px; }
+  #lb { position: fixed; inset: 0; background: #000d; display: none; z-index: 50; overflow: auto; padding: 20px; cursor: zoom-out; }
+  #lb.on { display: block; } #lb img { display: block; margin: 0 auto; width: min(1600px, 100%); height: auto; }
+  footer { padding: 28px 0 50px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><h1 id="h-title"></h1><p id="h-summary"></p><div class="meta" id="h-meta"></div></div></header>
+<nav class="sticky" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div id="lb" role="dialog" aria-label="Full size image"><img alt=""></div>
+
+<script>
+const R = /*__REPORT_DATA__*/null;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const k in a) k === "class" ? e.className = a[k] : e.setAttribute(k, a[k]); kids.flat().forEach(c => c == null || c === false ? 0 : e.append(c.nodeType ? c : document.createTextNode(String(c)))); return e; };
+const lb = $("#lb"), lbImg = $("img", lb);
+const zoom = src => { lbImg.src = src; lb.classList.add("on"); };
+lb.onclick = () => lb.classList.remove("on");
+addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("on"); });
+if (R.accent) document.documentElement.style.setProperty("--accent", R.accent);
+document.title = R.title;
+
+function slider(before, after, ltag = "Before", rtag = "After") {
+  const box = el("div", { class: "cmp" });
+  const over = el("div", { class: "over" }, el("img", { src: before, alt: ltag }));
+  const bar = el("div", { class: "bar" }), knob = el("div", { class: "knob" }, "⇄");
+  const inp = el("input", { type: "range", min: 0, max: 100, value: 50, "aria-label": `Compare ${ltag} with ${rtag}` });
+  inp.oninput = () => { const v = +inp.value; over.style.clipPath = `inset(0 ${100 - v}% 0 0)`; bar.style.left = knob.style.left = v + "%"; };
+  box.append(el("img", { src: after, alt: rtag }), over, bar, knob, el("span", { class: "tag l" }, ltag), el("span", { class: "tag r" }, rtag), inp);
+  box.dataset.after = after;
+  box.querySelector("img").ondblclick = () => zoom(after);
+  return box;
+}
+function changeList(items, onOpen, cls = "") {
+  const ul = el("ul", { class: "changes " + cls });
+  items.forEach(c => {
+    const sum = el("summary", {}, c.title, c.id ? el("span", { class: "idchip" }, c.id) : null);
+    const body = el("div", {}, c.what ? el("div", { class: "what" }, c.what) : null, c.why ? el("div", { class: "why" }, el("b", {}, "Why: "), c.why) : null, c.note ? el("div", { class: "noimg" }, c.note) : null);
+    const d = el("details", {}, sum, body);
+    d.ontoggle = () => {
+      if (d.open) { ul.querySelectorAll("details").forEach(o => { if (o !== d) o.open = false; }); onOpen && onOpen(c); }
+      else if (onOpen && !ul.querySelector("details[open]")) onOpen(null);
+    };
+    ul.append(el("li", {}, d));
+  });
+  return ul;
+}
+function stateCard(s) {
+  const left = el("div", {});
+  left.append(el("h3", {}, s.title), s.sub ? el("p", { class: "sub" }, s.sub) : "");
+  let view, hl = el("div", { class: "hl" });
+  const place = img => { /* highlight boxes are in image pixels; size = [w,h] of the published images */ };
+  const mount = node => { view.replaceWith(node); view = node; node.append(hl); };
+  if (s.before && s.after) {
+    view = slider(s.before, s.after);
+    if (s.motion) {
+      const modes = el("div", { class: "modes" });
+      const mk = (label, key) => { const b = el("button", { "aria-pressed": key === "still" }, label); b.onclick = () => { [...modes.children].forEach(x => x.setAttribute("aria-pressed", x === b)); mount(key === "still" ? slider(s.before, s.after) : slider(s.motion.before || s.before, s.motion.after || s.after, "Before (motion)", "After (motion)")); hl.classList.remove("on"); }; return b; };
+      modes.append(mk("Still", "still"), mk("Motion filmstrip", "motion"));
+      left.append(modes);
+    }
+    left.append(view, el("p", { class: "hint" }, "Drag the slider, or focus it and use the arrow keys. Double-click to enlarge the After image."));
+    view.append(hl);
+  } else {
+    const src = s.after || s.before || s.image;
+    const im = el("img", { src, alt: s.title }); im.onclick = () => zoom(src);
+    view = el("div", { class: "single" }, im); view.append(hl);
+    left.append(el("p", { class: "noimg" }, s.after || s.image ? "New state (no before image)." : "Removed state (no after image)."), view);
+  }
+  const show = c => {
+    if (!c || !c.box || !s.size) { hl.classList.remove("on"); return; }
+    const [x, y, w, h] = c.box, [W, H] = s.size;
+    Object.assign(hl.style, { left: x / W * 100 + "%", top: y / H * 100 + "%", width: w / W * 100 + "%", height: h / H * 100 + "%" });
+    hl.classList.add("on");
+  };
+  const list = changeList(s.changes || [], show);
+  const first = list.querySelector("details"); if (first) first.open = true;
+  return el("div", { class: "card" }, left, el("div", {}, el("h4", {}, "What changed (click to highlight)"), list));
+}
+const sections = [];
+function section(id, title, lead, ...kids) { const s = el("section", { id }, el("h2", {}, title), lead ? el("p", { class: "lead" }, lead) : null, ...kids); $("#main").append(s); sections.push([id, title]); return s; }
+
+$("#h-title").textContent = R.title;
+$("#h-summary").textContent = R.summary || "";
+$("#h-meta").textContent = [R.target, R.round != null ? "round " + R.round : null, R.date, R.level && "freedom: " + R.level, R.mode && "mode: " + R.mode, R.team_profile && "team: " + R.team_profile].filter(Boolean).join("  ·  ");
+
+if (R.banner) $("#main").append(el("div", { class: "banner" }, R.banner));
+if ((R.headline || []).length) $("#main").append(el("div", { class: "nums" }, R.headline.map(h => el("div", { class: "num" }, el("big", {}, h.value), el("span", {}, h.label)))));
+
+if ((R.states || []).length) section("changes", "What changed", "One comparison per screen. Click a change to highlight where it is and read why it was made.",
+  el("div", { class: "list" }, R.states.map(stateCard)),
+  (R.no_picture || []).length ? el("div", {}, el("h3", { style: "margin-top:26px" }, "Other changes with no picture"), changeList(R.no_picture)) : null,
+  (R.unchanged || []).length ? el("p", { class: "hint" }, "Unchanged: " + R.unchanged.join(", ")) : null);
+if ((R.bugs || []).length) section("bugs", "Bug fixes", "Defects found and fixed. They don't change how a screen looks, so they are listed here and not in the comparisons.", changeList(R.bugs, null, "bug"));
+if ((R.measured || []).length) section("measured", "Measured", "", el("ul", { class: "plain" }, R.measured.map(m => el("li", {}, m))));
+if ((R.checks || []).length) section("checks", "Functional checks run", "Nothing was saved or sent.", el("ul", { class: "plain" }, R.checks.map(m => el("li", {}, m))));
+if ((R.rejected || []).length) section("rejected", "Rejected by the verifier", "Overrule any of these if you disagree.", el("ul", { class: "plain" }, R.rejected.map(r => el("li", {}, el("b", {}, [r.id, r.title].filter(Boolean).join(" — ")), " — " + r.why))));
+if ((R.not_acted || []).length) section("open", "Findings not acted on", "", el("ul", { class: "plain" }, R.not_acted.map(r => el("li", {}, el("b", {}, [r.id, r.title].filter(Boolean).join(" — ")), r.status ? " (" + r.status + ")" : "", r.why ? " — " + r.why : ""))));
+if ((R.questions || []).length) section("questions", "Questions for you", "", el("ul", { class: "plain" }, R.questions.map(q => el("li", {}, q))));
+if ((R.run_summary || []).length) section("summary", "Run summary", "", el("ul", { class: "plain" }, R.run_summary.map(m => el("li", {}, m))));
+if ((R.working || []).length) section("working", "What's working", "", el("ul", { class: "plain" }, R.working.map(q => el("li", {}, q))));
+if ((R.team || []).length) section("team", "Team", R.team_note || "", el("table", {}, el("thead", {}, el("tr", {}, ["Role", "Agents", "Model", "Job"].map(h => el("th", {}, h)))),
+  el("tbody", {}, R.team.map(t => el("tr", {}, el("td", {}, t.role), el("td", {}, t.agents), el("td", {}, t.model), el("td", {}, t.job))))));
+
+$("#nav").append(...sections.map(([id, t]) => el("a", { href: "#" + id }, t)));
+$("#foot").textContent = R.footer || ("Your notes go in notes.md next to this report; the next round reads them.");
+const links = [...document.querySelectorAll("nav.sticky a")];
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-30% 0px -60% 0px" });
+document.querySelectorAll("main section").forEach(s => io.observe(s));
+</script>
+</body>
+</html>
